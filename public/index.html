@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TWICE Bubble App</title>
+  <style>
+    body { 
+      font-family: 'Segoe UI', sans-serif; 
+      margin: 0; 
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+      height: 100vh; 
+      background-color: #ffe6f0; 
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      transition: background-image 0.8s ease-in-out; 
+    }
+    
+    #app { 
+      background: rgba(255, 255, 255, 0.65); 
+      backdrop-filter: blur(12px); 
+      -webkit-backdrop-filter: blur(12px);
+      width: 400px; 
+      height: 650px; 
+      border-radius: 24px; 
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2); 
+      display: flex; 
+      flex-direction: column; 
+      overflow: hidden; 
+      border: 2px solid rgba(255, 255, 255, 0.8); 
+    }
+    
+    #setup { padding: 30px; text-align: center; margin-top: 20px; display: flex; flex-direction: column; align-items: center; }
+    
+    .login-logo { width: 110px; margin-bottom: 10px; }
+    
+    #setup h2 { color: #ff5fa2; margin-top: 0; margin-bottom: 25px; font-size: 22px; letter-spacing: 0.5px; text-shadow: 1px 1px 2px rgba(255,255,255,0.8); }
+    #setup input, #setup select { width: 100%; padding: 14px; margin-bottom: 15px; border: 2px solid rgba(252, 200, 155, 0.8); border-radius: 12px; box-sizing: border-box; outline: none; font-family: inherit; font-size: 14px; background: rgba(255,255,255,0.9); }
+    #setup input:focus, #setup select:focus { border-color: #ff5fa2; }
+    
+    /* Warna abu-abu untuk tulisan placeholder "Pilih Room" */
+    #setup select:invalid { color: #888; }
+    #setup select option { color: black; }
+
+    #setup button { width: 100%; background: linear-gradient(135deg, rgba(255, 95, 162, 0.9), rgba(252, 200, 155, 0.9)); color: white; border: none; cursor: pointer; font-weight: bold; font-size: 16px; padding: 14px; border-radius: 12px; transition: 0.3s; margin-top: 10px; }
+    #setup button:hover { opacity: 1; transform: translateY(-2px); box-shadow: 0 8px 15px rgba(255, 95, 162, 0.4); }
+    
+    #chat-area { display: none; flex-direction: column; height: 100%; }
+    #header { background: linear-gradient(135deg, rgba(255, 95, 162, 0.85), rgba(252, 200, 155, 0.85)); color: white; padding: 18px; text-align: center; font-weight: bold; font-size: 18px; letter-spacing: 1px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 10;}
+    #messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background-color: rgba(255, 249, 252, 0.4); }
+    
+    .msg-bubble { padding: 10px 15px; border-radius: 18px; max-width: 75%; word-wrap: break-word; line-height: 1.4; font-size: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+    .msg-idol { background-color: rgba(255, 255, 255, 0.95); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .msg-fan { background-color: rgba(255, 95, 162, 0.95); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .msg-system { text-align: center; font-size: 12px; color: #ff5fa2; align-self: center; background: rgba(255,255,255,0.7); border-radius: 10px; padding: 5px 10px; font-weight: 600; margin: 10px 0;}
+    .sender-name { font-size: 11px; margin-bottom: 4px; font-weight: 800; letter-spacing: 0.5px; }
+    
+    #input-area { display: flex; padding: 15px; background: rgba(255, 255, 255, 0.8); border-top: 1px solid rgba(255, 230, 240, 0.5); }
+    #chat-input { flex: 1; padding: 12px 15px; border: 2px solid rgba(252, 200, 155, 0.8); border-radius: 20px; outline: none; transition: 0.2s; font-family: inherit; background: rgba(255,255,255,0.9);}
+    #chat-input:focus { border-color: #ff5fa2; }
+    #send-btn { background-color: #ff5fa2; color: white; border: none; padding: 10px 20px; margin-left: 10px; border-radius: 20px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+    #send-btn:hover { background-color: #e65592; }
+  </style>
+</head>
+<body>
+
+  <div id="app">
+    <div id="setup">
+      <img src="/logo.png" alt="TWICE ONCE Logo" class="login-logo" />
+      <h2>TWICE Bubble</h2>
+      <input type="text" id="username" placeholder="Masukkan Namamu" />
+      
+      <!-- Opsi Placeholder Room -->
+      <select id="room" required>
+        <option value="" disabled selected hidden>Pilih Room Member</option>
+        <option value="Nayeon">🐰 Nayeon</option>
+        <option value="Jeongyeon">🐶 Jeongyeon</option>
+        <option value="Momo">🐻 Momo</option>
+        <option value="Sana">🐹 Sana</option>
+        <option value="Jihyo">🦄 Jihyo</option>
+        <option value="Mina">🐧 Mina</option>
+        <option value="Dahyun">🦅 Dahyun</option>
+        <option value="Chaeyoung">🍓 Chaeyoung</option>
+        <option value="Tzuyu">🦌 Tzuyu</option>
+      </select>
+
+      <!-- Opsi Placeholder Role -->
+      <select id="role" required>
+        <option value="" disabled selected hidden>Pilih Role Kamu</option>
+        <option value="ONCE">ONCE (Fan)</option>
+        <option value="IDOL">TWICE Member</option>
+      </select>
+      <button onclick="join()">Mulai Chat</button>
+    </div>
+
+    <div id="chat-area">
+      <div id="header">TWICE Bubble</div>
+      <div id="messages"></div>
+      <div id="input-area">
+        <input type="text" id="chat-input" placeholder="Kirim pesan ke member..." onkeypress="handleEnter(event)" />
+        <button id="send-btn" onclick="sendMessage()">Kirim</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Memakai file lokal milikmu!
+    const fotoBackground = {
+      "Group": "/twice.jpg", 
+      "Nayeon": "/nayeon.jpg",
+      "Jeongyeon": "/jeongyeon.jpg",
+      "Momo": "/momo.jpg",
+      "Sana": "/sana.jpg",
+      "Jihyo": "/jihyo.jpg",
+      "Mina": "/mina.jpg",
+      "Dahyun": "/dahyun.jpg",
+      "Chaeyoung": "/chaeyoung.jpg",
+      "Tzuyu": "/tzuyu.jpg"
+    };
+
+    document.body.style.backgroundImage = `url('${fotoBackground["Group"]}')`;
+
+    const ws = new WebSocket("ws://localhost:3000/ws");
+    let myUsername = "";
+
+    const userColors = [
+      "#e6194B", "#3cb44b", "#4363d8", "#f58231", "#911eb4",
+      "#f032e6", "#008080", "#9a6324", "#800000", "#808000",
+      "#000075", "#e52b50", "#d2691e", "#dc143c", "#8b008b"
+    ];
+
+    function getColor(username) {
+      let hash = 0;
+      for (let i = 0; i < username.length; i++) {
+        hash = username.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      return userColors[Math.abs(hash) % userColors.length];
+    }
+
+    function join() {
+      myUsername = document.getElementById("username").value;
+      const rawRole = document.getElementById("role").value;
+      const room = document.getElementById("room").value; 
+      
+      // Mencegah masuk kalau belum milih!
+      if (!myUsername) return alert("Isi namamu dulu ya, ONCE!");
+      if (!room) return alert("Pilih Room Member dulu dong!");
+      if (!rawRole) return alert("Pilih Role kamu dulu!");
+
+      const roleToSend = rawRole === "ONCE" ? "FAN" : "IDOL"; 
+      const roomLabel = document.getElementById("room").options[document.getElementById("room").selectedIndex].text;
+      
+      ws.send(JSON.stringify({ type: "JOIN", username: myUsername, role: roleToSend, room: room }));
+      
+      document.getElementById("setup").style.display = "none";
+      document.getElementById("chat-area").style.display = "flex";
+      document.getElementById("header").innerText = `🫧 Bubble with ${roomLabel}`;
+
+      document.body.style.backgroundImage = `url('${fotoBackground[room]}')`;
+    }
+
+    function sendMessage() {
+      const input = document.getElementById("chat-input");
+      if (!input.value) return;
+      ws.send(JSON.stringify({ type: "CHAT", message: input.value }));
+      input.value = "";
+    }
+
+    function handleEnter(event) {
+      if (event.key === "Enter") sendMessage();
+    }
+
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      const messagesDiv = document.getElementById("messages");
+      const div = document.createElement("div");
+
+      if (data.type === "SYSTEM") {
+        div.className = "msg-bubble msg-system";
+        div.innerText = data.message.replace("FAN", "ONCE"); 
+      } 
+      else if (data.type === "CHAT") {
+        if (data.sender === myUsername) {
+            div.className = "msg-bubble msg-fan"; 
+            div.innerText = data.message;
+        } else {
+            div.className = "msg-bubble msg-idol";
+            const nameColor = data.role === "IDOL" ? "#ff5fa2" : getColor(data.sender); 
+            div.innerHTML = `
+              <div class="sender-name" style="color: ${nameColor};">
+                ${data.sender} ${data.role === "IDOL" ? "🌟" : ""}
+              </div>
+              ${data.message}
+            `;
+        }
+      }
+
+      messagesDiv.appendChild(div);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    };
+  </script>
+</body>
+</html>
